@@ -6,7 +6,7 @@
     </a>
 </h1>
 
-<h3 align="center">Full-Stack Developer | AWS Cloud Enthusiast ☁️ </h3>
+<h3 align="center">Software Engineer | AWS Cloud Enthusiast ☁️ </h3>
 
 <br/>
 
