@@ -81,6 +81,13 @@ LANG_ALIASES = {
     "Blade": "PHP",
 }
 
+DEFAULT_LANG_TAGS = {
+    "JavaScript": "Expo / React Native",
+    "TypeScript": "Expo / React Native",
+    "PHP": "Laravel + Blade",
+    "Kotlin": "Expo Android",
+}
+
 
 def _normalize_lang_name(raw_name: str) -> str:
     return LANG_ALIASES.get(raw_name, raw_name)
@@ -1010,7 +1017,7 @@ def render_stats_svg(metrics: dict[str, Any]) -> str:
 def render_top_langs_svg(langs: list[dict[str, Any]]) -> str:
     width, height = 495, 225
     title = "Most Used Languages"
-    cx, cy, radius, stroke_w = 110, 130, 58, 22
+    cx, cy, radius, stroke_w = 96, 130, 56, 21
     circumference = 2.0 * math.pi * radius
 
     donut_parts: list[str] = []
@@ -1022,7 +1029,7 @@ def render_top_langs_svg(langs: list[dict[str, Any]]) -> str:
             f'stroke-width="{stroke_w}" fill="none"/>'
         )
         legend_parts.append(
-            f'  <text x="215" y="132" class="lang-name">No language data available yet.</text>'
+            f'  <text x="186" y="132" class="lang-name">No language data available yet.</text>'
         )
     else:
         cumulative = 0.0
@@ -1039,18 +1046,24 @@ def render_top_langs_svg(langs: list[dict[str, Any]]) -> str:
 
         row_spacing = 26
         start_y = 66
-        bar_x = 215
-        bar_w = 250
+        bar_x = 186
+        bar_w = 284
         for idx, item in enumerate(langs):
             y = start_y + idx * row_spacing
             pct_str = f"{item['percent']:.2f}%"
             fill_w = max(2.0, (item["percent"] / 100.0) * bar_w)
             color = html.escape(item["color"])
             lname = html.escape(item["name"])
+            tag = item.get("tag") or DEFAULT_LANG_TAGS.get(item["name"])
+            tag_svg = (
+                f' <tspan class="lang-tag">({html.escape(tag)})</tspan>'
+                if tag
+                else ""
+            )
             legend_parts.append(
                 f'  <g transform="translate({bar_x}, {y})">\n'
                 f'    <circle cx="5" cy="-4" r="5" fill="{color}"/>\n'
-                f'    <text x="16" y="0" class="lang-name">{lname}</text>\n'
+                f'    <text x="16" y="0" class="lang-name">{lname}{tag_svg}</text>\n'
                 f'    <text x="{bar_w}" y="0" class="lang-pct" text-anchor="end">{pct_str}</text>\n'
                 f'    <rect x="0" y="6" width="{bar_w}" height="4" rx="2" fill="{GRUVBOX["surface"]}"/>\n'
                 f'    <rect x="0" y="6" width="{fill_w:.2f}" height="4" rx="2" fill="{color}"/>\n'
@@ -1062,6 +1075,7 @@ def render_top_langs_svg(langs: list[dict[str, Any]]) -> str:
   <style>
     .header {{ font: 600 18px {FONT_FAMILY}; fill: {GRUVBOX["title"]}; }}
     .lang-name {{ font: 600 12.5px {FONT_FAMILY}; fill: {GRUVBOX["value"]}; }}
+    .lang-tag {{ font: 500 10.5px {FONT_FAMILY}; fill: {GRUVBOX["subtle"]}; }}
     .lang-pct {{ font: 600 12px {FONT_FAMILY}; fill: {GRUVBOX["label"]}; }}
   </style>
   <rect x="0" y="0" width="{width}" height="{height}" rx="10" fill="{GRUVBOX["bg"]}"/>
