@@ -7,52 +7,52 @@
   </style>
   <rect x="0" y="0" width="495" height="225" rx="10" fill="#282828"/>
   <text x="25" y="35" class="header">Most Used Languages</text>
-  <circle cx="110" cy="130" r="58" fill="none" stroke="#3572A5" stroke-width="22" stroke-dasharray="163.08 364.42" stroke-dashoffset="-0.00" transform="rotate(-90 110 130)"/>
-  <circle cx="110" cy="130" r="58" fill="none" stroke="#f1e05a" stroke-width="22" stroke-dasharray="101.85 364.42" stroke-dashoffset="-163.08" transform="rotate(-90 110 130)"/>
-  <circle cx="110" cy="130" r="58" fill="none" stroke="#3178c6" stroke-width="22" stroke-dasharray="35.04 364.42" stroke-dashoffset="-264.93" transform="rotate(-90 110 130)"/>
-  <circle cx="110" cy="130" r="58" fill="none" stroke="#4F5D95" stroke-width="22" stroke-dasharray="30.27 364.42" stroke-dashoffset="-299.97" transform="rotate(-90 110 130)"/>
-  <circle cx="110" cy="130" r="58" fill="none" stroke="#663399" stroke-width="22" stroke-dasharray="19.62 364.42" stroke-dashoffset="-330.24" transform="rotate(-90 110 130)"/>
-  <circle cx="110" cy="130" r="58" fill="none" stroke="#e34c26" stroke-width="22" stroke-dasharray="14.56 364.42" stroke-dashoffset="-349.86" transform="rotate(-90 110 130)"/>
+  <circle cx="110" cy="130" r="58" fill="none" stroke="#f1e05a" stroke-width="22" stroke-dasharray="198.46 364.42" stroke-dashoffset="-0.00" transform="rotate(-90 110 130)"/>
+  <circle cx="110" cy="130" r="58" fill="none" stroke="#4F5D95" stroke-width="22" stroke-dasharray="126.95 364.42" stroke-dashoffset="-198.46" transform="rotate(-90 110 130)"/>
+  <circle cx="110" cy="130" r="58" fill="none" stroke="#3178c6" stroke-width="22" stroke-dasharray="21.46 364.42" stroke-dashoffset="-325.41" transform="rotate(-90 110 130)"/>
+  <circle cx="110" cy="130" r="58" fill="none" stroke="#3572A5" stroke-width="22" stroke-dasharray="12.27 364.42" stroke-dashoffset="-346.87" transform="rotate(-90 110 130)"/>
+  <circle cx="110" cy="130" r="58" fill="none" stroke="#c6538c" stroke-width="22" stroke-dasharray="4.40 364.42" stroke-dashoffset="-359.14" transform="rotate(-90 110 130)"/>
+  <circle cx="110" cy="130" r="58" fill="none" stroke="#A97BFF" stroke-width="22" stroke-dasharray="0.88 364.42" stroke-dashoffset="-363.54" transform="rotate(-90 110 130)"/>
   <g transform="translate(215, 66)">
-    <circle cx="5" cy="-4" r="5" fill="#3572A5"/>
-    <text x="16" y="0" class="lang-name">Python</text>
-    <text x="250" y="0" class="lang-pct" text-anchor="end">44.75%</text>
-    <rect x="0" y="6" width="250" height="4" rx="2" fill="#3c3836"/>
-    <rect x="0" y="6" width="111.88" height="4" rx="2" fill="#3572A5"/>
-  </g>
-  <g transform="translate(215, 92)">
     <circle cx="5" cy="-4" r="5" fill="#f1e05a"/>
     <text x="16" y="0" class="lang-name">JavaScript</text>
-    <text x="250" y="0" class="lang-pct" text-anchor="end">27.95%</text>
+    <text x="250" y="0" class="lang-pct" text-anchor="end">54.46%</text>
     <rect x="0" y="6" width="250" height="4" rx="2" fill="#3c3836"/>
-    <rect x="0" y="6" width="69.87" height="4" rx="2" fill="#f1e05a"/>
+    <rect x="0" y="6" width="136.15" height="4" rx="2" fill="#f1e05a"/>
+  </g>
+  <g transform="translate(215, 92)">
+    <circle cx="5" cy="-4" r="5" fill="#4F5D95"/>
+    <text x="16" y="0" class="lang-name">PHP</text>
+    <text x="250" y="0" class="lang-pct" text-anchor="end">34.84%</text>
+    <rect x="0" y="6" width="250" height="4" rx="2" fill="#3c3836"/>
+    <rect x="0" y="6" width="87.09" height="4" rx="2" fill="#4F5D95"/>
   </g>
   <g transform="translate(215, 118)">
     <circle cx="5" cy="-4" r="5" fill="#3178c6"/>
     <text x="16" y="0" class="lang-name">TypeScript</text>
-    <text x="250" y="0" class="lang-pct" text-anchor="end">9.61%</text>
+    <text x="250" y="0" class="lang-pct" text-anchor="end">5.89%</text>
     <rect x="0" y="6" width="250" height="4" rx="2" fill="#3c3836"/>
-    <rect x="0" y="6" width="24.04" height="4" rx="2" fill="#3178c6"/>
+    <rect x="0" y="6" width="14.72" height="4" rx="2" fill="#3178c6"/>
   </g>
   <g transform="translate(215, 144)">
-    <circle cx="5" cy="-4" r="5" fill="#4F5D95"/>
-    <text x="16" y="0" class="lang-name">PHP</text>
-    <text x="250" y="0" class="lang-pct" text-anchor="end">8.31%</text>
+    <circle cx="5" cy="-4" r="5" fill="#3572A5"/>
+    <text x="16" y="0" class="lang-name">Python</text>
+    <text x="250" y="0" class="lang-pct" text-anchor="end">3.37%</text>
     <rect x="0" y="6" width="250" height="4" rx="2" fill="#3c3836"/>
-    <rect x="0" y="6" width="20.77" height="4" rx="2" fill="#4F5D95"/>
+    <rect x="0" y="6" width="8.42" height="4" rx="2" fill="#3572A5"/>
   </g>
   <g transform="translate(215, 170)">
-    <circle cx="5" cy="-4" r="5" fill="#663399"/>
-    <text x="16" y="0" class="lang-name">CSS</text>
-    <text x="250" y="0" class="lang-pct" text-anchor="end">5.38%</text>
+    <circle cx="5" cy="-4" r="5" fill="#c6538c"/>
+    <text x="16" y="0" class="lang-name">SCSS</text>
+    <text x="250" y="0" class="lang-pct" text-anchor="end">1.21%</text>
     <rect x="0" y="6" width="250" height="4" rx="2" fill="#3c3836"/>
-    <rect x="0" y="6" width="13.46" height="4" rx="2" fill="#663399"/>
+    <rect x="0" y="6" width="3.02" height="4" rx="2" fill="#c6538c"/>
   </g>
   <g transform="translate(215, 196)">
-    <circle cx="5" cy="-4" r="5" fill="#e34c26"/>
-    <text x="16" y="0" class="lang-name">HTML</text>
-    <text x="250" y="0" class="lang-pct" text-anchor="end">4.00%</text>
+    <circle cx="5" cy="-4" r="5" fill="#A97BFF"/>
+    <text x="16" y="0" class="lang-name">Kotlin</text>
+    <text x="250" y="0" class="lang-pct" text-anchor="end">0.24%</text>
     <rect x="0" y="6" width="250" height="4" rx="2" fill="#3c3836"/>
-    <rect x="0" y="6" width="9.99" height="4" rx="2" fill="#e34c26"/>
+    <rect x="0" y="6" width="2.00" height="4" rx="2" fill="#A97BFF"/>
   </g>
 </svg>
