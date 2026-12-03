@@ -53,6 +53,7 @@ LANGUAGE_COLORS = {
     "HTML": "#e34c26",
     "CSS": "#563d7c",
     "PHP": "#4F5D95",
+    "Blade": "#f7523f",
     "C++": "#f34b7d",
     "C": "#555555",
     "C#": "#178600",
@@ -190,6 +191,7 @@ def _fetch_via_graphql(
         repositories(
           first: 100
           after: $cursor
+          affiliations: {affiliations}
           ownerAffiliations: {affiliations}
           isFork: false
         ) {{
@@ -199,6 +201,8 @@ def _fetch_via_graphql(
           }}
           nodes {{
             name
+            nameWithOwner
+            owner {{ login }}
             isPrivate
             stargazerCount
             languages(first: 20, orderBy: {{field: SIZE, direction: DESC}}) {{
@@ -235,12 +239,18 @@ def _fetch_via_graphql(
             if not repo:
                 continue
             repo_name = (repo.get("name") or "").strip()
+            name_with_owner = (repo.get("nameWithOwner") or repo_name).strip()
+            owner_login = ((repo.get("owner") or {}).get("login") or "").strip()
             total_repos += 1
             if repo.get("isPrivate"):
                 private_repos += 1
-            total_stars += int(repo.get("stargazerCount") or 0)
+            if not owner_login or owner_login.lower() == login.lower():
+                total_stars += int(repo.get("stargazerCount") or 0)
 
-            if repo_name.lower() in exclude_repos:
+            if (
+                repo_name.lower() in exclude_repos
+                or name_with_owner.lower() in exclude_repos
+            ):
                 continue
             edges = (repo.get("languages") or {}).get("edges") or []
             seen_in_repo: set[str] = set()
@@ -801,7 +811,7 @@ def render_stats_svg(metrics: dict[str, Any]) -> str:
         (icon_commit, "Total Commits:", _format_number(metrics["total_commits"])),
         (icon_pr, "Total PRs:", _format_number(metrics["total_prs"])),
         (icon_issue, "Total Issues:", _format_number(metrics["total_issues"])),
-        (icon_repo, "Repositories (Owned):", _format_number(metrics["total_repos"])),
+        (icon_repo, "Active Repositories:", _format_number(metrics["total_repos"])),
     ]
 
     row_svg_parts: list[str] = []
@@ -1129,7 +1139,7 @@ def main() -> int:
     hide_langs = _parse_csv_set(os.environ.get("HIDE_LANGS", ""))
     exclude_repos = _parse_csv_set(os.environ.get("EXCLUDE_REPOS", ""))
     include_collab_repos = (
-        os.environ.get("INCLUDE_COLLAB_REPOS", "false").strip().lower() == "true"
+        os.environ.get("INCLUDE_COLLAB_REPOS", "true").strip().lower() == "true"
     )
 
     if args.sample:

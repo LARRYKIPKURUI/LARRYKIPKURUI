@@ -35,6 +35,7 @@ jobs:
           LANGS_COUNT: "6"
           SIZE_WEIGHT: "0.5"
           COUNT_WEIGHT: "0.5"
+          INCLUDE_COLLAB_REPOS: "true"
 
       - name: Commit and push updated SVGs
         run: |
