@@ -36,6 +36,7 @@ jobs:
           SIZE_WEIGHT: "0.5"
           COUNT_WEIGHT: "0.5"
           INCLUDE_COLLAB_REPOS: "true"
+          HIDE_LANGS: "html,css"
 
       - name: Commit and push updated SVGs
         run: |

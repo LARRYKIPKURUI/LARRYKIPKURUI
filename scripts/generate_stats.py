@@ -77,6 +77,14 @@ LANGUAGE_COLORS = {
 
 DEFAULT_LANG_COLOR = "#fabd2f"
 
+LANG_ALIASES = {
+    "Blade": "PHP",
+}
+
+
+def _normalize_lang_name(raw_name: str) -> str:
+    return LANG_ALIASES.get(raw_name, raw_name)
+
 
 # ---------------------------------------------------------------------------
 # HTTP helpers
@@ -226,6 +234,37 @@ def _fetch_via_graphql(
     lang_bytes: dict[str, int] = {}
     lang_repo_counts: dict[str, int] = {}
     lang_colors: dict[str, str] = {}
+    repo_lang_bytes: dict[str, dict[str, int]] = {}
+
+    def _record_repo_languages(repo_node: dict[str, Any], *, update_totals: bool) -> None:
+        r_name = (repo_node.get("name") or "").strip()
+        r_full = (repo_node.get("nameWithOwner") or r_name).strip()
+        r_key = r_full.lower()
+        if not r_key or r_name.lower() in exclude_repos or r_key in exclude_repos:
+            return
+        edges = (repo_node.get("languages") or {}).get("edges") or []
+        per_repo: dict[str, int] = {}
+        seen_in_repo: set[str] = set()
+        for edge in edges:
+            size = int(edge.get("size") or 0)
+            node = edge.get("node") or {}
+            raw_lname = node.get("name")
+            if not raw_lname or size <= 0:
+                continue
+            lname = _normalize_lang_name(raw_lname)
+            per_repo[lname] = per_repo.get(lname, 0) + size
+            if update_totals:
+                lang_bytes[lname] = lang_bytes.get(lname, 0) + size
+                if lname not in seen_in_repo:
+                    lang_repo_counts[lname] = lang_repo_counts.get(lname, 0) + 1
+                    seen_in_repo.add(lname)
+            # Only set color from canonical (non-aliased) language or fallback dict
+            if raw_lname == lname and node.get("color"):
+                lang_colors[lname] = node["color"]
+            elif lname not in lang_colors and lname in LANGUAGE_COLORS:
+                lang_colors[lname] = LANGUAGE_COLORS[lname]
+        if per_repo:
+            repo_lang_bytes[r_key] = per_repo
 
     cursor: str | None = None
     while True:
@@ -238,8 +277,6 @@ def _fetch_via_graphql(
         for repo in nodes:
             if not repo:
                 continue
-            repo_name = (repo.get("name") or "").strip()
-            name_with_owner = (repo.get("nameWithOwner") or repo_name).strip()
             owner_login = ((repo.get("owner") or {}).get("login") or "").strip()
             total_repos += 1
             if repo.get("isPrivate"):
@@ -247,25 +284,7 @@ def _fetch_via_graphql(
             if not owner_login or owner_login.lower() == login.lower():
                 total_stars += int(repo.get("stargazerCount") or 0)
 
-            if (
-                repo_name.lower() in exclude_repos
-                or name_with_owner.lower() in exclude_repos
-            ):
-                continue
-            edges = (repo.get("languages") or {}).get("edges") or []
-            seen_in_repo: set[str] = set()
-            for edge in edges:
-                size = int(edge.get("size") or 0)
-                node = edge.get("node") or {}
-                lname = node.get("name")
-                if not lname or size <= 0:
-                    continue
-                lang_bytes[lname] = lang_bytes.get(lname, 0) + size
-                if lname not in seen_in_repo:
-                    lang_repo_counts[lname] = lang_repo_counts.get(lname, 0) + 1
-                    seen_in_repo.add(lname)
-                if node.get("color"):
-                    lang_colors[lname] = node["color"]
+            _record_repo_languages(repo, update_totals=True)
 
         page_info = repos_conn.get("pageInfo") or {}
         if not page_info.get("hasNextPage"):
@@ -274,7 +293,7 @@ def _fetch_via_graphql(
         if not cursor:
             break
 
-    # 2. All-time contributions year-by-year (public + private)
+    # 2. All-time contributions year-by-year (public + private) + per-repo activity
     contrib_var_decl = (
         "($from: DateTime!, $to: DateTime!)"
         if use_viewer
@@ -289,6 +308,45 @@ def _fetch_via_graphql(
           totalPullRequestContributions
           totalIssueContributions
           totalPullRequestReviewContributions
+          commitContributionsByRepository(maxRepositories: 100) {{
+            repository {{
+              name
+              nameWithOwner
+              languages(first: 15, orderBy: {{field: SIZE, direction: DESC}}) {{
+                edges {{
+                  size
+                  node {{
+                    name
+                    color
+                  }}
+                }}
+              }}
+            }}
+            contributions(first: 100) {{
+              totalCount
+              nodes {{
+                commitCount
+              }}
+            }}
+          }}
+          pullRequestContributionsByRepository(maxRepositories: 100) {{
+            repository {{
+              name
+              nameWithOwner
+              languages(first: 15, orderBy: {{field: SIZE, direction: DESC}}) {{
+                edges {{
+                  size
+                  node {{
+                    name
+                    color
+                  }}
+                }}
+              }}
+            }}
+            contributions(first: 1) {{
+              totalCount
+            }}
+          }}
         }}
       }}
     }}
@@ -298,6 +356,7 @@ def _fetch_via_graphql(
     total_prs = 0
     total_issues = 0
     total_reviews = 0
+    repo_activity: dict[str, float] = {}
 
     for year in range(created_year, now_utc.year + 1):
         c_vars: dict[str, Any] = dict(base_vars)
@@ -312,6 +371,41 @@ def _fetch_via_graphql(
         total_prs += int(coll.get("totalPullRequestContributions") or 0)
         total_issues += int(coll.get("totalIssueContributions") or 0)
         total_reviews += int(coll.get("totalPullRequestReviewContributions") or 0)
+
+        for item in coll.get("commitContributionsByRepository") or []:
+            repo_node = item.get("repository")
+            if not repo_node:
+                continue
+            r_name = (repo_node.get("name") or "").strip()
+            r_key = (repo_node.get("nameWithOwner") or r_name).strip().lower()
+            if not r_key or r_name.lower() in exclude_repos or r_key in exclude_repos:
+                continue
+            if r_key not in repo_lang_bytes:
+                _record_repo_languages(repo_node, update_totals=False)
+            contribs = item.get("contributions") or {}
+            c_nodes = contribs.get("nodes") or []
+            total_days = int(contribs.get("totalCount") or 0)
+            sampled = sum(int((n or {}).get("commitCount") or 0) for n in c_nodes)
+            if c_nodes and total_days > len(c_nodes):
+                commits_est = sampled * (total_days / len(c_nodes))
+            else:
+                commits_est = float(sampled)
+            if commits_est > 0:
+                repo_activity[r_key] = repo_activity.get(r_key, 0.0) + commits_est
+
+        for item in coll.get("pullRequestContributionsByRepository") or []:
+            repo_node = item.get("repository")
+            if not repo_node:
+                continue
+            r_name = (repo_node.get("name") or "").strip()
+            r_key = (repo_node.get("nameWithOwner") or r_name).strip().lower()
+            if not r_key or r_name.lower() in exclude_repos or r_key in exclude_repos:
+                continue
+            if r_key not in repo_lang_bytes:
+                _record_repo_languages(repo_node, update_totals=False)
+            pr_cnt = int((item.get("contributions") or {}).get("totalCount") or 0)
+            if pr_cnt > 0:
+                repo_activity[r_key] = repo_activity.get(r_key, 0.0) + (pr_cnt * 3.0)
 
     # 3. Last 31 days contribution calendar (dedicated query spans year boundaries)
     today_date = now_utc.date()
@@ -369,6 +463,8 @@ def _fetch_via_graphql(
         "lang_bytes": lang_bytes,
         "lang_repo_counts": lang_repo_counts,
         "lang_colors": lang_colors,
+        "repo_lang_bytes": repo_lang_bytes,
+        "repo_activity": repo_activity,
         "days_31": days_31,
     }
 
@@ -440,11 +536,15 @@ def _fetch_via_public_rest(
             fallback_size = max(int(repo.get("size") or 1) * 1024, 1)
             repo_langs = {repo["language"]: fallback_size}
 
-        for lname, size in repo_langs.items():
+        seen_in_repo: set[str] = set()
+        for raw_lname, size in repo_langs.items():
             if size <= 0:
                 continue
+            lname = _normalize_lang_name(raw_lname)
             lang_bytes[lname] = lang_bytes.get(lname, 0) + int(size)
-            lang_repo_counts[lname] = lang_repo_counts.get(lname, 0) + 1
+            if lname not in seen_in_repo:
+                lang_repo_counts[lname] = lang_repo_counts.get(lname, 0) + 1
+                seen_in_repo.add(lname)
             if lname in LANGUAGE_COLORS:
                 lang_colors[lname] = LANGUAGE_COLORS[lname]
 
@@ -537,6 +637,8 @@ def _fetch_via_public_rest(
         "lang_bytes": lang_bytes,
         "lang_repo_counts": lang_repo_counts,
         "lang_colors": lang_colors,
+        "repo_lang_bytes": {},
+        "repo_activity": {},
         "days_31": days_31,
     }
 
@@ -638,6 +740,18 @@ def build_sample_metrics(username: str) -> dict[str, Any]:
             "C++": 2,
         },
         "lang_colors": {k: LANGUAGE_COLORS[k] for k in LANGUAGE_COLORS},
+        "repo_lang_bytes": {
+            "org/laravel-api": {"PHP": 320_000, "Blade": 180_000, "HTML": 40_000, "CSS": 60_000},
+            "org/expo-mobile": {"TypeScript": 420_000, "JavaScript": 60_000, "CSS": 30_000},
+            "larrykipkurui/old-python-lab": {"Python": 900_000, "HTML": 80_000},
+            "org/untouched-js-repo": {"JavaScript": 2_000_000},
+        },
+        "repo_activity": {
+            "org/laravel-api": 620.0,
+            "org/expo-mobile": 480.0,
+            "larrykipkurui/old-python-lab": 25.0,
+            "org/untouched-js-repo": 0.0,
+        },
         "days_31": days_31,
     }
 
@@ -656,14 +770,55 @@ def compute_top_languages(
     size_weight: float,
     count_weight: float,
     hide_langs: set[str],
+    repo_lang_bytes: dict[str, dict[str, int]] | None = None,
+    repo_activity: dict[str, float] | None = None,
 ) -> list[dict[str, Any]]:
     scored: list[tuple[float, str]] = []
-    for name, byte_count in lang_bytes.items():
-        if name.lower() in hide_langs or byte_count <= 0:
-            continue
-        repo_cnt = max(lang_repo_counts.get(name, 1), 1)
-        weight = (byte_count ** size_weight) * (repo_cnt ** count_weight)
-        scored.append((weight, name))
+
+    # Primary: weight each repository's language shares by user's commit + PR activity
+    if repo_lang_bytes and repo_activity:
+        activity_scores: dict[str, float] = {}
+        for repo_key, pts in repo_activity.items():
+            if pts <= 0:
+                continue
+            raw_langs = repo_lang_bytes.get(repo_key) or {}
+            normalized_repo: dict[str, int] = {}
+            for raw_name, byte_val in raw_langs.items():
+                if byte_val <= 0:
+                    continue
+                lname = _normalize_lang_name(raw_name)
+                if lname.lower() in hide_langs:
+                    continue
+                normalized_repo[lname] = normalized_repo.get(lname, 0) + int(byte_val)
+            repo_sum = sum(normalized_repo.values())
+            if repo_sum <= 0:
+                continue
+            for lname, lbytes in normalized_repo.items():
+                activity_scores[lname] = activity_scores.get(lname, 0.0) + pts * (
+                    lbytes / repo_sum
+                )
+        if activity_scores:
+            scored = [(score, name) for name, score in activity_scores.items()]
+
+    # Fallback (e.g. public REST mode): byte-size & repo-count weighting
+    if not scored:
+        merged_bytes: dict[str, int] = {}
+        merged_counts: dict[str, int] = {}
+        for raw_name, byte_count in lang_bytes.items():
+            if byte_count <= 0:
+                continue
+            lname = _normalize_lang_name(raw_name)
+            if lname.lower() in hide_langs:
+                continue
+            merged_bytes[lname] = merged_bytes.get(lname, 0) + byte_count
+            merged_counts[lname] = max(
+                merged_counts.get(lname, 0),
+                lang_repo_counts.get(raw_name, 1),
+            )
+        for name, byte_count in merged_bytes.items():
+            repo_cnt = max(merged_counts.get(name, 1), 1)
+            weight = (byte_count ** size_weight) * (repo_cnt ** count_weight)
+            scored.append((weight, name))
 
     scored.sort(key=lambda item: (-item[0], item[1]))
     top = scored[: max(langs_count, 1)]
@@ -1136,7 +1291,7 @@ def main() -> int:
     langs_count = int(os.environ.get("LANGS_COUNT", "6"))
     size_weight = float(os.environ.get("SIZE_WEIGHT", "0.5"))
     count_weight = float(os.environ.get("COUNT_WEIGHT", "0.5"))
-    hide_langs = _parse_csv_set(os.environ.get("HIDE_LANGS", ""))
+    hide_langs = _parse_csv_set(os.environ.get("HIDE_LANGS", "html,css"))
     exclude_repos = _parse_csv_set(os.environ.get("EXCLUDE_REPOS", ""))
     include_collab_repos = (
         os.environ.get("INCLUDE_COLLAB_REPOS", "true").strip().lower() == "true"
@@ -1161,6 +1316,8 @@ def main() -> int:
         size_weight=size_weight,
         count_weight=count_weight,
         hide_langs=hide_langs,
+        repo_lang_bytes=metrics.get("repo_lang_bytes"),
+        repo_activity=metrics.get("repo_activity"),
     )
 
     stats_svg = render_stats_svg(metrics)
