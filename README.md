@@ -54,9 +54,9 @@
 
 [![streak stats](https://streak-stats.demolab.com/?user=LARRYKIPKURUI&theme=gruvbox&hide_border=true&border_radius=10)](https://git.io/streak-stats)
 <br/>
-[![readme stats](https://github-readme-stats-eight-theta.vercel.app/api?username=LARRYKIPKURUI&count_private=true&show_icons=true&theme=gruvbox&rank_icon=github&border_radius=10&hide_border=true)](https://github.com/anuraghazra/github-readme-stats)
+[![Larry's GitHub Stats](./assets/stats.svg)](https://github.com/LARRYKIPKURUI)
 <br/>
-[![top languages](https://github-readme-stats-eight-theta.vercel.app/api/top-langs/?username=LARRYKIPKURUI&langs_count=6&layout=donut-vertical&theme=gruvbox&border_radius=10&size_weight=0.5&count_weight=0.5&hide_border=true)](https://github.com/anuraghazra/github-readme-stats)
+[![Top Languages](./assets/top-langs.svg)](https://github.com/LARRYKIPKURUI)
 <br/>
 <!-- Currently down (402 Payment Required by Vercel):
 [![Larry's GitHub Trophies](https://github-profile-trophy.vercel.app/?username=LARRYKIPKURUI&theme=gruvbox&no-frame=false&no-bg=true&margin-w=4)](https://github.com/ryo-ma/github-profile-trophy)
@@ -64,7 +64,7 @@
 [![Top Contributed Repo](https://github-contributor-stats.vercel.app/api?username=LARRYKIPKURUI&limit=5&theme=gruvbox&combine_all_yearly_contributions=true)](https://github.com/jayehernandez/github-contributor-stats)
 <br/>
 -->
-[![Larry's Activity Graph](https://github-readme-activity-graph.vercel.app/graph?username=LARRYKIPKURUI&theme=gruvbox&radius=10&hide_border=true)](https://github.com/ashutosh00710/github-readme-activity-graph)
+[![Larry's Activity Graph](./assets/activity-graph.svg)](https://github.com/LARRYKIPKURUI)
 
 </div>
 

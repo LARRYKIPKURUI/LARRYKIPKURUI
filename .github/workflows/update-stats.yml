@@ -1,0 +1,50 @@
+name: Update GitHub Profile Stats
+
+on:
+  schedule:
+    - cron: "25 */12 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - ".github/workflows/update-stats.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-readme-stats
+  cancel-in-progress: true
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate stats SVGs
+        run: python3 scripts/generate_stats.py
+        env:
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+          FALLBACK_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTPUT_DIR: assets
+          LANGS_COUNT: "6"
+          SIZE_WEIGHT: "0.5"
+          COUNT_WEIGHT: "0.5"
+
+      - name: Commit and push updated SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/*.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(stats): update GitHub profile stats SVGs"
+            git push
+          else
+            echo "No stat changes to commit."
+          fi
+
