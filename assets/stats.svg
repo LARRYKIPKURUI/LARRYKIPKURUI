@@ -35,7 +35,7 @@
   </g>
   <g transform="translate(405, 108)">
     <circle cx="0" cy="0" r="42" stroke="#3c3836" stroke-width="6" fill="none"/>
-    <circle cx="0" cy="0" r="42" stroke="#fe8019" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="146.50 263.89" transform="rotate(-90)"/>
+    <circle cx="0" cy="0" r="42" stroke="#fe8019" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="146.55 263.89" transform="rotate(-90)"/>
     <text x="0" y="8" class="rank-text" text-anchor="middle">B+</text>
   </g>
 </svg>
